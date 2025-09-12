@@ -653,7 +653,7 @@ dns_req(uint8 *obuf)
   
   // qname part of question
   char *qname = (char *) (obuf + sizeof(struct dns));
-  char *s = "pdos.csail.mit.edu.";
+  char *s = "oregonstate.edu.";
   encode_qname(qname, s);
   len += strlen(qname) + 1;
 
@@ -734,7 +734,7 @@ dns_rep(uint8 *ibuf, int cc)
       printf("DNS arecord for %s is ", qname ? qname : "" );
       uint8 *ip = (ibuf+len);
       printf("%d.%d.%d.%d\n", ip[0], ip[1], ip[2], ip[3]);
-      if(ip[0] != 128 || ip[1] != 52 || ip[2] != 129 || ip[3] != 126) {
+      if(ip[0] != 52 || ip[1] != 27 || ip[2] != 33 || ip[3] != 250) {
         printf("dns: wrong ip address");
         return 0;
       }

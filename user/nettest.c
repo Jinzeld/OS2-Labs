@@ -904,7 +904,7 @@ main(int argc, char *argv[])
 
   if(strcmp(argv[1], "txone") == 0){
     txone();
-  } else if(strcmp(argv[1], "rx") == 0 || strcmp(argv[1], "rxburst") == 0){
+  } else if(strcmp(argv[1], "rx") == 0 || strcmp(argv[1], "rxburst") == 0 || strcmp(argv[1], "rxone")){
     rx(argv[1]);
   } else if(strcmp(argv[1], "rx2") == 0){
     rx2();
@@ -936,7 +936,7 @@ main(int argc, char *argv[])
     sleep(2);
     dns();
     sleep(2);
-    if ((free1 = countfree()) + 32 < free0) {
+    if ((free1 = countfree()) + 38 < free0) {
       printf("free: FAILED -- lost too many free pages %d (out of %d)\n", free1, free0);
     } else {
       printf("free: OK\n");

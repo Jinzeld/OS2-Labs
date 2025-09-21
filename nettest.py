@@ -54,7 +54,7 @@ elif sys.argv[1] == "rxone":
     # and ip_rx() printing
     #   ip_rx: received an IP packet
     #
-    print("txone: sending one UDP packet")
+    print("rxone: sending one UDP packet")
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.sendto(b'xyz', ("127.0.0.1", FWDPORT1))
 elif sys.argv[1] == "rx":

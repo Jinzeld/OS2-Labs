@@ -5,14 +5,14 @@ from gradelib import *
 
 r = Runner(save("xv6.out"))
 
-@test(5, "sleep, no arguments")
+@test(1, "sleep, no arguments")
 def test_sleep_no_args():
     r.run_qemu(shell_script([
         'sleep'
     ]))
     r.match(no=["exec .* failed", "$ sleep\n$"])
 
-@test(5, "sleep, returns")
+@test(1, "sleep, returns")
 def test_sleep_no_args():
     r.run_qemu(shell_script([
         'sleep',
@@ -20,7 +20,7 @@ def test_sleep_no_args():
     ]))
     r.match('^OK$', no=["exec .* failed", "$ sleep\n$"])
 
-@test(10, "sleep, makes syscall")
+@test(1, "sleep, makes syscall")
 def test_sleep():
     r.run_qemu(shell_script([
         'sleep 10',
@@ -28,14 +28,14 @@ def test_sleep():
     ]), stop_breakpoint('sys_sleep'))
     r.match('\\$ sleep 10', no=['FAIL'])
 
-@test(20, "pingpong")
+@test(3, "pingpong")
 def test_pingpong():
     r.run_qemu(shell_script([
         'pingpong', 'echo OK'
     ]))
     r.match('^\\d+: received ping$', '^\\d+: received pong$', '^OK$')
 
-@test(10, "find, in current directory")
+@test(1, "find, in current directory")
 def test_find_curdir():
     fn = random_str()
     r.run_qemu(shell_script([
@@ -45,7 +45,7 @@ def test_find_curdir():
     r.match('./%s' % fn)
     r.match(no=["./README", "README"])
 
-@test(10, "find, in sub-directory")
+@test(1, "find, in sub-directory")
 def test_find_curdir():
     dd = random_str()
     fn = random_str()
@@ -58,7 +58,7 @@ def test_find_curdir():
     r.match('%s/%s' % (dd, fn))
     r.match(no=['./%s' % fn])
 
-@test(10, "find, recursive")
+@test(2, "find, recursive")
 def test_find_recursive():
     needle = random_str()
     dirs = [random_str() for _ in range(3)]

@@ -1,0 +1,12 @@
+1. What was the hardest part of setting up this environment?
+Getting QEMU and the RISC-V tools installed correctly. It took me a bit to figure out which package I needed.
+
+2. Did any of the instuctions not work as expected?
+The clone commanf in the instuctions didn't work at first because it used "git@https://", which is invalid.
+I had to fix it to either use HTTPS or SSH.
+
+3. Which OS are you using?
+macOS 14.2.1
+
+4. Which IDE are you using?
+VIM

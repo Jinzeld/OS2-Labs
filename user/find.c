@@ -63,7 +63,7 @@ void find(char *path, char *target) {
         }
         close(fd);
     }
-}
+}   
 
 int main(int argc, char *argv[]) {
     if (argc < 3) {

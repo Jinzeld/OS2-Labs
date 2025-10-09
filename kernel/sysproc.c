@@ -91,3 +91,14 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+
+uint64
+sys_trace(void)
+{
+  int mask;
+  argint(0, &mask);           // fetch the first argument (mask)
+  myproc()->mask = mask;     // store it in the process structure
+  return 0;                 
+}
+

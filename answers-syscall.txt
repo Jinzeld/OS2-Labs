@@ -1,0 +1,18 @@
+1. Looking at the backtrace output, which function called syscall? 
+In usertrap() at kernel/trap.c:67
+
+2. What is the value of p->trapframe->a7 and what does that value represent? (Hint: look user/initcode.S, the first user program xv6 starts.)
+The value is 0x7 and it represents sys_exec
+
+3. What was the previous mode that the CPU was in?
+The prevoius mode that the cpu was in is user mode.
+
+4. Write down the assembly instruction the kernel is panicing at. Which register corresponds to the variable num?
+The kernel is panicking at the instruction 'lw a3, 0(zero)'. The register corresponding to the variable num is a3
+
+5. Why does the kernel crash? Hint: look at figure 3-3 in the text; is address 0 mapped in the kernel address space? Is that confirmed by the value in scause above? (See description of scause in section 12.1.8 of RISC-V Privileged Instructions)
+The kernel crashes because it tries to access address 0x0, which is not mapped in the kernel address space. The scause value 0xd confirms a load page fault caused by dereferencing a null pointer.
+
+6. What is the name of the process that was running when the kernel paniced? What is its process id (pid)?
+The process name is "initcode" and its process id (pid) is 1
+

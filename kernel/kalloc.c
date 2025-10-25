@@ -23,11 +23,81 @@ struct {
   struct run *freelist;
 } kmem;
 
-void
-kinit()
+struct {
+  struct spinlock lock;
+  char *start;  // Start of superpage region
+  char *end;    // End of superpage region
+  uint64 bitmap;  // Bitmap for tracking allocated superpages (1 bit per superpage)
+} superpage_allocator;
+
+// Initialize the superpage allocator
+void superpage_init(void) {
+  initlock(&superpage_allocator.lock, "superpage");
+  superpage_allocator.bitmap = 0;
+  superpage_allocator.start = 0;
+  superpage_allocator.end = 0;
+}
+
+// Allocate a 2MB-aligned superpage
+void* superalloc(void) {
+  acquire(&superpage_allocator.lock);
+  
+  // Find a free superpage in the bitmap
+  for(int i = 0; i < NUM_SUPERPAGES; i++) {
+    if((superpage_allocator.bitmap & (1UL << i)) == 0) {
+      // Mark as allocated
+      superpage_allocator.bitmap |= (1UL << i);
+      void *pa = (void*)((uint64)superpage_allocator.start + i * SUPERPAGE_SIZE);
+      
+      release(&superpage_allocator.lock);
+      
+      memset(pa, 0, SUPERPAGE_SIZE);
+      return pa;
+    }
+  }
+  
+  release(&superpage_allocator.lock);
+  return 0;  // No free superpages
+}
+
+// Free a superpage
+void superfree(void *pa) {
+  if(pa == 0)
+    return;
+    
+  acquire(&superpage_allocator.lock);
+  
+  // Calculate which superpage this is
+  uint64 offset = (char*)pa - superpage_allocator.start;
+  int index = offset / SUPERPAGE_SIZE;
+  
+  if(index >= 0 && index < NUM_SUPERPAGES) {
+    // Mark as free
+    superpage_allocator.bitmap &= ~(1UL << index);
+  }
+  
+  release(&superpage_allocator.lock);
+}
+
+void kinit()
 {
   initlock(&kmem.lock, "kmem");
-  freerange(end, (void*)PHYSTOP);
+  superpage_init();
+  
+  // Calculate 2MB-aligned start for superpages
+  uint64 superpage_start_addr = PGROUNDUP((uint64)end);
+  
+  // Align to 2MB boundary
+  if(superpage_start_addr % SUPERPAGE_SIZE != 0) {
+    superpage_start_addr = ((superpage_start_addr / SUPERPAGE_SIZE) + 1) * SUPERPAGE_SIZE;
+  }
+  
+  char *superpage_end = (char*)superpage_start_addr + NUM_SUPERPAGES * SUPERPAGE_SIZE;
+  superpage_allocator.start = (char*)superpage_start_addr;
+  superpage_allocator.end = superpage_end;
+  
+  // Rest of physical memory goes to regular allocator
+  freerange(superpage_end, (void*)PHYSTOP);
 }
 
 void

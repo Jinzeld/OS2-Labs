@@ -17,6 +17,10 @@ r_mhartid()
 #define MSTATUS_MPP_U (0L << 11)
 #define MSTATUS_MIE (1L << 3)    // machine-mode interrupt enable.
 
+#define PGSIZE 4096
+#define SUPERPAGE_SIZE (512 * PGSIZE)  // This should be 0x200000 = 2097152
+#define NUM_SUPERPAGES 8  // Reserve 8 superpages (16MB total)
+
 static inline uint64
 r_mstatus()
 {

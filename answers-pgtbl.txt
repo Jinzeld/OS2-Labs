@@ -1,0 +1,26 @@
+1. Which other xv6 system call(s) could be made faster using this shared page? Explain how.
+ - Other system calls that I think also works for read simple process or system innformation could
+  also be sped up by using this sharedd page. Like using getppid() which gets the parent process ID and uptime() 
+  which returns how long the system has been running could both use thee shared page.
+
+2. Explain the output of vmprint() in terms of Fig 3.4 from the xv6 book. What does page 0 contain?
+ - The vmprint() output shows a 3-level page table structure matching Figure 3.4 from the xv6 book. 
+   The indentation ("..", ".. ..", ".. .. ..") represents the three levels of the RISC-V Sv39 page table.
+   The first entry (0x000000000000000) shows the low menory region containing user program memory,
+   while the second major entry (0x0000003fc0000000) shows the high memory region containing special kernal pages.
+
+ What is in page 2?
+ - Page 2 (Virtual address 0x0000000000002000) has PTE 0x0000000021fde807 with permission bits 0x07.
+   This indicates PTE-V (valid), PTEE_R (readable), and PTE_W (writable), but NOT executable or accessible 
+   in anyway this is likely part of the user program's data segment or heap.
+
+ When running in user mode, could the process read/write the memory mapped by page 1?
+ - Yes, Page 1 (Virtual address 0x0000000000001000) has PTE 0x0000000021fecd7 with permission bits 0xD7.
+   The PTE_U bit (0x10) is set, along with PTE_R (read) and PTE_W (write) bits. So that means the process can 
+   both read and write this memory when running in user mode.
+
+ What does the third to last page contain?
+ - The third to last pages (virtual address 0x0000003fffffd000) has PTE 0x0000000021fec813 with permission bits 0x13.
+   This includes PTE_V, PTE_R, and PTE_U bits. Based on ts location in high menory and read-only user permissions,
+   This is the USYSCALL page containing the struct usyscall with the process's PID that we implemented in part 1.
+   It's mapped read-only so userspace can read the PID without a system call.

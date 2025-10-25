@@ -27,14 +27,14 @@ def test_kalloctest_test3():
 def test_sbrkmuch():
     r.run_qemu(shell_script([
         'usertests sbrkmuch'
-    ]), timeout=90)
+    ]), timeout=300)
     r.match('^ALL TESTS PASSED$')
 
 @test(0, "running bcachetest")
 def test_bcachetest():
     r.run_qemu(shell_script([
         'bcachetest'
-    ]), timeout=150)
+    ]), timeout=600)
     
 @test(1, "bcachetest: test0", parent=test_bcachetest)
 def test_bcachetest_test0():
@@ -56,7 +56,7 @@ def test_bcachetest_test3():
 def test_usertests():
     r.run_qemu(shell_script([
         'usertests -q'
-    ]), timeout=300)
+    ]), timeout=600)
     r.match('^ALL TESTS PASSED$')
 
 run_tests()

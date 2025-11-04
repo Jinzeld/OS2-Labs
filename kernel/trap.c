@@ -76,9 +76,30 @@ usertrap(void)
   if(killed(p))
     exit(-1);
 
-  // give up the CPU if this is a timer interrupt.
-  if(which_dev == 2)
+
+  if(which_dev == 2) {
+    struct proc *p = myproc();
+    
+    // Check if alarm is configured and not currently active
+    if(p->alarm_interval > 0 && !p->alarm_active) {
+      p->alarm_ticks--;
+      
+      if(p->alarm_ticks <= 0) {
+        // Save current trapframe
+        p->alarm_tf = *p->trapframe;
+        
+        // Set up to call handler
+        p->trapframe->epc = p->alarm_handler;
+        
+        // Reset tick counter
+        p->alarm_ticks = p->alarm_interval;
+        
+        p->alarm_active = 1;
+      }
+    }
+    
     yield();
+  }
 
   usertrapret();
 }

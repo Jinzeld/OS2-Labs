@@ -176,3 +176,24 @@ printfinit(void)
   initlock(&pr.lock, "pr");
   pr.locking = 1;
 }
+
+void
+backtrace(void)
+{
+    printf("backtrace:\n");
+    uint64 fp = r_fp();  // get current frame pointer
+
+    while (fp != 0) {
+        // stop if fp is out of this kernel stack’s page
+        uint64 page = PGROUNDDOWN(fp);
+        if (page == 0 || page != PGROUNDDOWN(r_fp()))
+            break;
+
+        // return address lives at fp-8
+        uint64 ra = *(uint64 *)(fp - 8);
+        printf("%p\n", (void *)ra);
+
+        // previous frame pointer lives at fp-16
+        fp = *(uint64 *)(fp - 16);
+    }
+}

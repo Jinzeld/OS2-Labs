@@ -57,6 +57,9 @@ sys_sleep(void)
   argint(0, &n);
   if(n < 0)
     n = 0;
+
+  backtrace();
+
   acquire(&tickslock);
   ticks0 = ticks;
   while(ticks - ticks0 < n){
@@ -90,4 +93,35 @@ sys_uptime(void)
   xticks = ticks;
   release(&tickslock);
   return xticks;
+}
+
+uint64
+sys_sigalarm(void)
+{
+  int interval;
+  uint64 handler;
+  
+  argint(0, &interval);
+  argaddr(1, &handler);
+  
+  struct proc *p = myproc();
+  p->alarm_interval = interval;
+  p->alarm_handler = handler;
+  p->alarm_ticks = interval;
+  
+  return 0;
+}
+
+uint64
+sys_sigreturn(void)
+{
+  struct proc *p = myproc();
+  
+  // Restore the saved trapframe
+  *p->trapframe = p->alarm_tf;
+  
+  p->alarm_active = 0;
+  
+  // Return the saved a0 value 
+  return p->alarm_tf.a0;
 }

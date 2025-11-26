@@ -18,39 +18,39 @@ def test_nettest():
     server.terminate()
     serverout = server.communicate()[0].decode()
 
-@test(7, "nettest: txone", parent=test_nettest)
+@test(7, "txone (cs474)", parent=test_nettest)
 def test_nettest_():
     assert_lines_match(serverout, 'txone: OK')
 
-@test(7, "nettest: rxone", parent=test_nettest)
+@test(7, "rxone (cs474)", parent=test_nettest)
 def test_nettest_():
     r.match('arp_rx: received an ARP packet')
 
-@test(1, "nettest: free", parent=test_nettest)
+@test(1, "free (cs474)", parent=test_nettest)
 def test_nettest_():
     r.match('^free: OK$')
 
-@test(2, "nettest: ip_rx", parent=test_nettest)
+@test(2, "ip_rx (cs574)", parent=test_nettest)
 def test_nettest_():
     r.match('ip_rx: received an IP packet')
 
-@test(2, "nettest: ping0", parent=test_nettest)
+@test(2, "ping0 (cs574)", parent=test_nettest)
 def test_nettest_():
     r.match('^ping0: OK$')
 
-@test(2, "nettest: ping1", parent=test_nettest)
+@test(2, "ping1 (cs574)", parent=test_nettest)
 def test_nettest_():
     r.match('^ping1: OK$')
 
-@test(2, "nettest: ping2", parent=test_nettest)
+@test(2, "ping2 (cs574)", parent=test_nettest)
 def test_nettest_():
     r.match('^ping2: OK$')
 
-@test(2, "nettest: ping3", parent=test_nettest)
+@test(2, "ping3 (cs574)", parent=test_nettest)
 def test_nettest_():
     r.match('^ping3: OK$')
 
-@test(5, "nettest: dns", parent=test_nettest)
+@test(5, "dns (cs574, cs474 extra credit)", parent=test_nettest)
 def test_nettest_():
     r.match('^dns: OK$')
 

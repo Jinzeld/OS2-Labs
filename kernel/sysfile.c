@@ -186,7 +186,6 @@ sys_symlink(void)
   begin_op();
 
   // Create a new inode for the symbolic link
-  // Note: target doesn't need to exist
   ip = create(path, T_SYMLINK, 0, 0);
   if(ip == 0){
     end_op();
@@ -364,14 +363,14 @@ if(argstr(0, path, MAXPATH) < 0)
     }
     ilock(ip);
     
-    // Follow symbolic links (unless O_NOFOLLOW is set)
+    // Follow symbolic links 
     if(ip->type == T_SYMLINK && !(omode & O_NOFOLLOW)){
-      // Follow the chain of symbolic links
+    
       int depth = 0;
       char target[MAXPATH];
       
       while(ip->type == T_SYMLINK && depth < 10){
-        // Read the target path from the symlink's data
+        // Read the target path 
         if(readi(ip, 0, (uint64)target, 0, MAXPATH) <= 0){
           iunlockput(ip);
           end_op();

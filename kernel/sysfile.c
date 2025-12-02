@@ -34,6 +34,8 @@ argfd(int n, int *pfd, struct file **pf)
   return 0;
 }
 
+static struct inode* create(char *path, short type, short major, short minor);
+
 // Allocate a file descriptor for the given file.
 // Takes over file reference from caller on success.
 static int
@@ -50,6 +52,7 @@ fdalloc(struct file *f)
   }
   return -1;
 }
+
 
 uint64
 sys_dup(void)
@@ -167,6 +170,40 @@ bad:
   iunlockput(ip);
   end_op();
   return -1;
+}
+
+
+uint64
+sys_symlink(void)
+{
+  char target[MAXPATH], path[MAXPATH];
+  struct inode *ip;
+
+  // Get the target and path arguments
+  if(argstr(0, target, MAXPATH) < 0 || argstr(1, path, MAXPATH) < 0)
+    return -1;
+
+  begin_op();
+
+  // Create a new inode for the symbolic link
+  // Note: target doesn't need to exist
+  ip = create(path, T_SYMLINK, 0, 0);
+  if(ip == 0){
+    end_op();
+    return -1;
+  }
+
+  // Write the target path into the inode's data blocks
+  if(writei(ip, 0, (uint64)target, 0, strlen(target)) != strlen(target)){
+    iunlockput(ip);
+    end_op();
+    return -1;
+  }
+
+  iunlockput(ip);
+  end_op();
+
+  return 0;
 }
 
 // Is the directory dp empty except for "." and ".." ?
@@ -305,15 +342,13 @@ uint64
 sys_open(void)
 {
   char path[MAXPATH];
-  int fd, omode;
+  int fd, omode = 0;
   struct file *f;
   struct inode *ip;
-  int n;
 
-  argint(1, &omode);
-  if((n = argstr(0, path, MAXPATH)) < 0)
+if(argstr(0, path, MAXPATH) < 0)
     return -1;
-
+  argint(1, &omode);
   begin_op();
 
   if(omode & O_CREATE){
@@ -328,6 +363,45 @@ sys_open(void)
       return -1;
     }
     ilock(ip);
+    
+    // Follow symbolic links (unless O_NOFOLLOW is set)
+    if(ip->type == T_SYMLINK && !(omode & O_NOFOLLOW)){
+      // Follow the chain of symbolic links
+      int depth = 0;
+      char target[MAXPATH];
+      
+      while(ip->type == T_SYMLINK && depth < 10){
+        // Read the target path from the symlink's data
+        if(readi(ip, 0, (uint64)target, 0, MAXPATH) <= 0){
+          iunlockput(ip);
+          end_op();
+          return -1;
+        }
+        
+        // Null-terminate the target string
+        target[MAXPATH-1] = '\0';
+        
+        iunlockput(ip);
+        
+        // Look up the target path
+        if((ip = namei(target)) == 0){
+          end_op();
+          return -1;
+        }
+        
+        ilock(ip);
+        depth++;
+      }
+      
+      // If we hit the depth limit, we assume there's a cycle
+      if(depth >= 10){
+        iunlockput(ip);
+        end_op();
+        return -1;
+      }
+    }
+    
+    // Check if trying to write to a directory
     if(ip->type == T_DIR && omode != O_RDONLY){
       iunlockput(ip);
       end_op();

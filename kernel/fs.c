@@ -381,8 +381,6 @@ iunlockput(struct inode *ip)
 // returns 0 if out of disk space.
 // Return the disk block address of the nth block in inode ip.
 // If there is no such block, bmap allocates one.
-// Return the disk block address of the nth block in inode ip.
-// If there is no such block, bmap allocates one.
 static uint
 bmap(struct inode *ip, uint bn)
 {
@@ -399,7 +397,6 @@ bmap(struct inode *ip, uint bn)
 
   // Singly-indirect block
   if(bn < NINDIRECT){
- 
     if((addr = ip->addrs[NDIRECT]) == 0)
       ip->addrs[NDIRECT] = addr = balloc(ip->dev);
     bp = bread(ip->dev, addr);
@@ -415,7 +412,6 @@ bmap(struct inode *ip, uint bn)
 
   // Doubly-indirect block
   if(bn < NDINDIRECT){
-   
     if((addr = ip->addrs[NDIRECT+1]) == 0)
       ip->addrs[NDIRECT+1] = addr = balloc(ip->dev);
     
@@ -424,7 +420,7 @@ bmap(struct inode *ip, uint bn)
     
     // Calculate indices
     uint idx1 = bn / NINDIRECT;  
-    uint idx2 = bn % NINDIRECT;  
+    uint idx2 = bn % NINDIRECT;
     
     // Get singly-indirect block address
     if((addr = a[idx1]) == 0){
@@ -455,8 +451,8 @@ void
 itrunc(struct inode *ip)
 {
   int i, j;
-  struct buf *bp;
-  uint *a;
+  struct buf *bp, *bp2;
+  uint *a, *a2;
 
   // Free direct blocks
   for(i = 0; i < NDIRECT; i++){
@@ -487,14 +483,14 @@ itrunc(struct inode *ip)
     for(i = 0; i < NINDIRECT; i++){
       if(a[i]){
         // Read the singly-indirect block
-        bp = bread(ip->dev, a[i]);
-        a = (uint*)bp->data;
+        bp2 = bread(ip->dev, a[i]);
+        a2 = (uint*)bp2->data;
         
         for(j = 0; j < NINDIRECT; j++){
-          if(a[j])
-            bfree(ip->dev, a[j]);
+          if(a2[j])
+            bfree(ip->dev, a2[j]);
         }
-        brelse(bp);
+        brelse(bp2);
         
         bfree(ip->dev, a[i]);
       }
